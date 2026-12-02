@@ -43,6 +43,15 @@ describe('plugin: what the directory accepts', () => {
     assert.ok(files.includes('README.md') && files.includes('LICENSE'));
   });
 
+  test('the listing links point at this repository, and the privacy policy exists', () => {
+    const manifest = JSON.parse(read('.claude-plugin', 'plugin.json'));
+    const base = 'https://github.com/brbousnguar/vibetidy';
+    assert.equal(manifest.supportUrl, `${base}/issues`);
+    assert.equal(manifest.privacyPolicyUrl, `${base}/blob/main/plugin/PRIVACY.md`);
+    assert.ok(manifest.documentationUrl.startsWith(`${base}/tree/main/plugin`));
+    assert.ok(files.includes('PRIVACY.md'));
+  });
+
   test('the repository marketplace points at the plugin folder', () => {
     const marketplace = JSON.parse(fs.readFileSync(path.join(repo, '.claude-plugin', 'marketplace.json'), 'utf8'));
     assert.equal(marketplace.plugins[0].source, './plugin');

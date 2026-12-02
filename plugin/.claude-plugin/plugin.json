@@ -1,11 +1,15 @@
 {
   "name": "vibetidy",
-  "version": "1.0.0",
+  "displayName": "vibetidy",
+  "version": "1.0.1",
   "description": "Two skills that make an AI-generated repo look maintained: a README written from verified repository facts, and an issue check before feature-sized commits.",
   "author": {
     "name": "Brahim Bousnguar"
   },
   "homepage": "https://github.com/brbousnguar/vibetidy/tree/main/plugin#readme",
+  "documentationUrl": "https://github.com/brbousnguar/vibetidy/tree/main/plugin#readme",
+  "supportUrl": "https://github.com/brbousnguar/vibetidy/issues",
+  "privacyPolicyUrl": "https://github.com/brbousnguar/vibetidy/blob/main/plugin/PRIVACY.md",
   "repository": "https://github.com/brbousnguar/vibetidy",
   "license": "MIT",
   "keywords": [
