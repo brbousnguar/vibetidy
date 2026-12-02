@@ -12,7 +12,7 @@ Thanks for taking the time. This is a small tool with a deliberately small surfa
 
 **Warn before you block.** `issue-check` defaults to exit 0. Anything that turns a warning into a failure needs to be behind a flag.
 
-**The skills read the CLI, not a copy of it.** `skills/readme` and `skills/issue-check` run `bin/vibetidy.js` from the plugin's own folder and follow what it prints, so a change to the scanner, the prompt or the classifier reaches them with no edit. Only their "Without Node" sections restate the rules: keep those in step with `scan.js` and `issues.js`. Check the plugin with `claude plugin validate .`. `plugin.json` has no `version` on purpose: Claude Code then treats each commit as a new version, so users get a fix on their next update, and there is no second version number to keep in step with `package.json`. That is the one warning `--strict` reports.
+**The plugin is instructions only.** `plugin/` holds Markdown, JSON and the icon, nothing else: Anthropic's plugin directory accepts no code from an unverified publisher, so the skills restate the CLI's rules instead of running it (they still use the CLI when it is installed). When you change the README structure in `template.js` or the heuristic in `issues.js`, change `plugin/skills/` the same way; `test/plugin.test.js` catches the obvious drift and any file type the directory would refuse. Raise `version` in `plugin/.claude-plugin/plugin.json` whenever anything under `plugin/` changes: installs only update when it moves. Check it with `claude plugin validate plugin --strict`.
 
 ## Getting set up
 

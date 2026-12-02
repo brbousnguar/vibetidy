@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "vibetidy",
-      "source": "./",
+      "source": "./plugin",
       "description": "A README written from verified repository facts, and an issue check before feature-sized commits."
     }
   ]

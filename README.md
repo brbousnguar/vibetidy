@@ -29,7 +29,7 @@ npx vibetidy issue-check --install-hook  # nag on feature commits with no issue
 - **`issue-check`** — classifies your staged changes. New source files or a substantial diff means "feature"; lockfiles, build output, docs and tests are excluded. If it is a feature and no issue number appears in the branch name or the commits, it says so. Offers to create the issue with `gh` and writes a `changelog/unreleased/` fragment.
 - **Zero runtime dependencies.** `npx vibetidy` downloads one package, not three hundred.
 - **Any OpenAI-compatible endpoint.** OpenAI, OpenRouter, Anthropic, Groq, DeepSeek, Together, or a local Ollama / LM Studio.
-- **A Claude Code plugin.** The same two checks as skills, with Claude writing the README instead of an API call. See [Use it in Claude Code](#use-it-in-claude-code).
+- **A Claude Code plugin.** The same two checks as skills, with Claude doing the work instead of an API call, and no Node needed. See [Use it in Claude Code](#use-it-in-claude-code).
 
 ### The grounding rule
 
@@ -90,7 +90,7 @@ npx vibetidy --help
 
 ## Use it in Claude Code
 
-The two checks also come as a Claude Code plugin. Claude writes the README itself from the scanner's facts, so no API key is needed, and it asks before it writes a file or opens an issue. In Claude Code:
+The two checks also come as a Claude Code plugin, in [`plugin/`](plugin/). It holds only instructions for Claude, with the same rules as the CLI: Claude collects the facts and writes the README itself, so there is no API key and no Node to install, and it asks before it writes a file or opens an issue. In Claude Code:
 
 ```text
 /plugin marketplace add brbousnguar/vibetidy
@@ -99,12 +99,10 @@ The two checks also come as a Claude Code plugin. Claude writes the README itsel
 
 | Skill | What it does |
 |---|---|
-| `/vibetidy:readme [path] [purpose]` | Runs the scanner, writes the README by the same rules, lists what changes and what it dropped, and writes the file once you agree |
+| `/vibetidy:readme [path] [purpose]` | Collects the facts, writes the README by the same rules, lists what changes and what it dropped, and writes the file once you agree |
 | `/vibetidy:issue-check` | Classifies the change, looks for a linked issue, offers to open one with `gh`, and adds a changelog fragment |
 
-You don't have to type the command: Claude also uses a skill when you ask for a README, or when you are about to commit a feature. The skills run the scanner from the plugin's own copy of this repository, so they need Node.js 20.10 or newer. Without Node, they tell Claude which facts to collect by hand.
-
-**What the plugin runs and sends.** The skills run only the CLI bundled in the plugin, on your machine: `readme --print-context` and `issue-check`, which read the repository's files and git history, write nothing and send nothing. Claude does the writing in your session, so the CLI's own model call is never used. `/vibetidy:issue-check` reaches GitHub through your own `gh` CLI, and only after you agree, to search your repository's issues and open one. Files are written (the README, a changelog fragment, the optional pre-commit hook) only when you say yes.
+You don't have to type the command: Claude also uses a skill when you ask for a README, or when you are about to commit a feature. If the vibetidy CLI is installed, the skills use its scanner and classifier instead of applying the rules themselves. [`plugin/README.md`](plugin/README.md) says what the plugin runs and sends.
 
 ## Commands
 
@@ -212,11 +210,10 @@ One fragment file per branch, never a direct edit to `CHANGELOG.md`. Two pull re
 ```text
 .
 ├── .claude-plugin/
-│   ├── plugin.json        # Claude Code plugin manifest
-│   └── marketplace.json   # lets `/plugin marketplace add` install it from this repo
-├── skills/
-│   ├── readme/            # /vibetidy:readme
-│   └── issue-check/       # /vibetidy:issue-check
+│   └── marketplace.json   # lets `/plugin marketplace add` install the plugin from this repo
+├── plugin/                # the Claude Code plugin: Markdown and JSON only
+│   ├── .claude-plugin/    # plugin.json and the icon
+│   └── skills/            # /vibetidy:readme and /vibetidy:issue-check
 ├── bin/
 │   └── vibetidy.js        # executable entry point
 ├── src/

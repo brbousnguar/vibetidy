@@ -12,26 +12,45 @@ change in front of you and fills those gaps with the user's agreement.
 
 ## 1. Classify the change
 
-Run the checker that ships with this plugin (Node.js 20.10 or newer):
+Work on `<path>`, the repository root (the current directory by default). Use
+`git -C <path> …` rather than changing directory first.
 
-```bash
-node "${CLAUDE_PLUGIN_ROOT}/bin/vibetidy.js" issue-check <path> $ARGUMENTS
-```
+If the vibetidy CLI is installed (`vibetidy --version` answers), let it decide:
+`vibetidy issue-check <path> $ARGUMENTS`. Without a terminal it never prompts
+and never writes; it prints its verdict and exits 0. Otherwise, apply its rules
+yourself:
 
-`<path>` is the repository root. Pass it as an argument rather than changing
-directory first; leave it out when you are already there. If that file does not
-exist (the skill was copied out of the plugin) or there is no Node, apply the
-rules by hand: see the last section.
+1. **The change.** The staged files, from `git diff --cached --name-status` and
+   `git diff --cached --numstat`. With nothing staged, the branch against its
+   base (`main`, else `master`, or the ref after `--against` in the
+   arguments): `git diff --name-status <base>...HEAD` and
+   `git diff --numstat <base>...HEAD`.
+2. **What doesn't count.** Lockfiles (`package-lock.json`, `pnpm-lock.yaml`,
+   `yarn.lock`, `bun.lock`, `poetry.lock`, `uv.lock`, `Cargo.lock`,
+   `composer.lock`, `Gemfile.lock`); anything under `dist/`, `build/`, `out/`,
+   `coverage/`, `node_modules/`, `.next/`, `.nuxt/`, `.svelte-kit/`,
+   `__pycache__/`, `vendor/`, `generated/` or `__generated__/`; minified files,
+   source maps, snapshots and `.gitignore`; docs (`.md`, `.mdx`, `.txt`, `.rst`,
+   `.adoc`); tests (`test/`, `tests/`, `__tests__/`, `spec/`, `e2e/`,
+   `cypress/`, `*.test.*`, `*.spec.*`, `test_*.py`, `*_test.go`, `*_test.py`,
+   `*_test.rb`).
+3. **Feature-sized.** What remains holds a new source file (status `A`, with a
+   code extension such as `.js`, `.ts`, `.tsx`, `.py`, `.go`, `.rs`, `.java`,
+   `.kt`, `.swift`, `.rb`, `.php`, `.cs`, `.sql` or `.sh`), or 40 or more
+   inserted lines. A number after `--threshold` in the arguments replaces 40.
+4. **A linked issue.** First the branch name (`git branch --show-current`):
+   `#42`, `issue-42`, `gh-42`, `fix-42`, `feat/42-…` or `42-…`. Then the commit
+   messages on the branch (`git log --format=%B <base>..HEAD`): `#42`, `GH-42`,
+   `Closes 42`, `Fixes 42` or `Resolves 42`. A version number such as `oauth2`
+   is not an issue.
 
-It checks the staged changes or, with nothing staged, the branch against its
-base. Without a terminal it never prompts and never writes. It prints to
-stderr and exits 0, unless `--strict` was passed. Read its verdict:
+Then act on the verdict:
 
-| It says | What you do |
+| Verdict | What you do |
 |---|---|
-| small or docs/test-only change, no issue needed | Tell the user and stop. |
-| `Linked to issue #N` | Tell the user. If the repository keeps `changelog/unreleased/`, check that this branch has a fragment (step 4). |
-| `This looks like a feature, but no issue is linked` | Show the reasons it gives, then go to step 2. |
+| Small, or docs and tests only | Say no issue is needed, and stop. |
+| Linked to issue #N | Say so. If the repository keeps `changelog/unreleased/`, check that this branch has a fragment (step 4). |
+| Feature-sized, no linked issue | Give the reasons (the new files, the line count), then go to step 2. |
 
 ## 2. Look for an issue that already exists
 
@@ -95,27 +114,14 @@ commit unless the user asks.
 
 ## 5. Make it automatic, if asked
 
-To run the check before every commit, the user can install vibetidy's
-pre-commit hook. Run it only when they ask:
+The vibetidy CLI can run this check before every commit, as a pre-commit hook.
+Only when the user asks, and only if the CLI is installed:
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/bin/vibetidy.js" issue-check <path> --install-hook
+vibetidy issue-check <path> --install-hook
 ```
 
 It warns and never blocks (add `--strict` to block), appends to an existing
 hook instead of replacing it, and is skipped for one commit with
-`SKIP_ISSUE_CHECK=1 git commit …`. The hook calls the `vibetidy` command, so
-it only runs on a machine where the vibetidy CLI is installed (see the README);
-elsewhere it does nothing. Say so when you install it.
-
-## Without Node
-
-- **Feature-sized** means a new source file (status `A` in
-  `git diff --cached --name-status`), or 40 or more inserted lines in
-  `git diff --cached --numstat`. Lockfiles, `dist/`, `build/`, `out/`,
-  `coverage/`, `node_modules/`, generated folders, minified files, source maps,
-  snapshots, docs and tests don't count.
-- **A linked issue** is `#42`, `issue-42`, `gh-42`, `feat/42-…` or `42-…` in the
-  branch name, or `#42`, `GH-42`, `Closes 42`, `Fixes 42` or `Resolves 42` in a
-  commit message on the branch. A version number such as `oauth2` is not an
-  issue.
+`SKIP_ISSUE_CHECK=1 git commit …`. If the CLI isn't installed, say that the
+hook needs it, and point to https://github.com/brbousnguar/vibetidy#setup.
