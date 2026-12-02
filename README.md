@@ -104,6 +104,8 @@ The two checks also come as a Claude Code plugin. Claude writes the README itsel
 
 You don't have to type the command: Claude also uses a skill when you ask for a README, or when you are about to commit a feature. The skills run the scanner from the plugin's own copy of this repository, so they need Node.js 20.10 or newer. Without Node, they tell Claude which facts to collect by hand.
 
+**What the plugin runs and sends.** The skills run only the CLI bundled in the plugin, on your machine: `readme --print-context` and `issue-check`, which read the repository's files and git history, write nothing and send nothing. Claude does the writing in your session, so the CLI's own model call is never used. `/vibetidy:issue-check` reaches GitHub through your own `gh` CLI, and only after you agree, to search your repository's issues and open one. Files are written (the README, a changelog fragment, the optional pre-commit hook) only when you say yes.
+
 ## Commands
 
 ### `vibetidy readme [path]`

@@ -20,8 +20,8 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/vibetidy.js" issue-check <path> $ARGUMENTS
 
 `<path>` is the repository root. Pass it as an argument rather than changing
 directory first; leave it out when you are already there. If that file does not
-exist, run `npx -y vibetidy issue-check <path> $ARGUMENTS`. If there is no
-Node, apply the rules by hand: see the last section.
+exist (the skill was copied out of the plugin) or there is no Node, apply the
+rules by hand: see the last section.
 
 It checks the staged changes or, with nothing staged, the branch against its
 base. Without a terminal it never prompts and never writes. It prints to
@@ -99,12 +99,14 @@ To run the check before every commit, the user can install vibetidy's
 pre-commit hook. Run it only when they ask:
 
 ```bash
-npx vibetidy issue-check --install-hook
+node "${CLAUDE_PLUGIN_ROOT}/bin/vibetidy.js" issue-check <path> --install-hook
 ```
 
 It warns and never blocks (add `--strict` to block), appends to an existing
 hook instead of replacing it, and is skipped for one commit with
-`SKIP_ISSUE_CHECK=1 git commit …`.
+`SKIP_ISSUE_CHECK=1 git commit …`. The hook calls the `vibetidy` command, so
+it only runs on a machine where the vibetidy CLI is installed (see the README);
+elsewhere it does nothing. Say so when you install it.
 
 ## Without Node
 

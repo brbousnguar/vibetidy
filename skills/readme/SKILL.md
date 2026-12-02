@@ -20,10 +20,9 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/vibetidy.js" readme --print-context <path>
 ```
 
 `<path>` is the repository root, the current directory by default. Pass it as
-an argument rather than changing directory first. If that file
-does not exist (the skill was copied out of the plugin), run
-`npx -y vibetidy readme --print-context <path>` instead. If there is no Node,
-collect the facts by hand: see the last section.
+an argument rather than changing directory first. If that file does not exist
+(the skill was copied out of the plugin) or there is no Node, collect the facts
+by hand: see the last section.
 
 The output has two parts:
 
