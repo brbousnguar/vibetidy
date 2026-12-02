@@ -1,0 +1,18 @@
+{
+  "name": "vibetidy",
+  "description": "Two skills that make an AI-generated repo look maintained: a README written from verified repository facts, and an issue check before feature-sized commits.",
+  "icon": "./docs/logo.png",
+  "author": {
+    "name": "Brahim Bousnguar"
+  },
+  "homepage": "https://github.com/brbousnguar/vibetidy#use-it-in-claude-code",
+  "repository": "https://github.com/brbousnguar/vibetidy",
+  "license": "MIT",
+  "keywords": [
+    "readme",
+    "changelog",
+    "issues",
+    "documentation",
+    "vibe-coding"
+  ]
+}
