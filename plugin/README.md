@@ -28,7 +28,9 @@ In Claude Code, add the author's marketplace on GitHub, then install the plugin:
 
 ## What it runs and sends
 
-The plugin holds only instructions for Claude: no code, no hooks, no MCP server. Following them, Claude reads your repository's files and git history in your session, and runs read-only `git` commands. `/vibetidy:issue-check` reaches GitHub through your own `gh` CLI, and only after you agree, to search your repository's issues and open one. If the vibetidy CLI is installed, the skills run its `readme --print-context` and `issue-check` commands, which read the repository and send nothing. Files are written (the README, a changelog fragment, the optional hook) only when you say yes.
+The plugin holds only instructions for Claude: no code, no hooks, no MCP server. Following them, Claude reads your repository's files and git history in your session, and runs read-only `git` commands. `/vibetidy:issue-check` reaches GitHub through your own `gh` CLI, and only after you agree, to search your repository's issues and open one. If the vibetidy CLI is installed, the skills run its `readme --print-context` and `issue-check` commands, which read the repository and send nothing. Files are written (the README, a changelog fragment, the optional hook) only when you say yes. The [privacy policy](PRIVACY.md) says the same.
+
+Questions and bug reports go to the [issue tracker](https://github.com/brbousnguar/vibetidy/issues).
 
 ## License
 
