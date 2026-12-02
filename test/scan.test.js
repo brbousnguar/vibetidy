@@ -62,6 +62,24 @@ describe('scan: node project', () => {
   });
 });
 
+describe('scan: scaffold detection', () => {
+  const readme = (text) => scan(fixture({ ...NODE_FIXTURE, 'README.md': text })).existingReadme.looksScaffolded;
+
+  test('flags the template heading', () => {
+    assert.equal(readme('# Getting Started with Create React App\n\nThis project was bootstrapped...\n'), true);
+  });
+
+  test('keeps a real README that quotes the phrase further down (#4)', () => {
+    const real = ['# my-tool', '', '**Does one thing well.**', '', ...Array(15).fill('Real prose.'),
+      'The README still says *Getting Started with Create React App*, and that is the problem.', ''].join('\n');
+    assert.equal(readme(real), false);
+  });
+
+  test('keeps a README that mentions the phrase mid-sentence near the top', () => {
+    assert.equal(readme('# my-tool\n\nUnlike Getting Started with Create React App, this one is real.\n'), false);
+  });
+});
+
 describe('scan: python project', () => {
   const facts = scan(fixture(PYTHON_FIXTURE));
 
