@@ -144,9 +144,11 @@ function parseReadme(raw) {
     lines: raw.split('\n').length,
     headings,
     hasBadges: /img\.shields\.io|badge\.fury\.io/.test(raw),
-    // The default file every scaffolding tool leaves behind.
+    // The default file every scaffolding tool leaves behind. Only its opening
+    // lines count: a real README may quote the phrase further down (#4).
     looksScaffolded:
-      /Getting Started with Create React App|This is a \[Next\.js\] project bootstrapped|npm create vite/.test(raw),
+      /^(?:#+\s*)?(?:Getting Started with Create React App|This is a \[Next\.js\] project bootstrapped|npm create vite)/m
+        .test(raw.split('\n').slice(0, 10).join('\n')),
   };
 }
 
