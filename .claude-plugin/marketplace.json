@@ -1,0 +1,14 @@
+{
+  "name": "vibetidy",
+  "description": "vibetidy for Claude Code: a README written from verified repository facts, and an issue check before feature-sized commits.",
+  "owner": {
+    "name": "Brahim Bousnguar"
+  },
+  "plugins": [
+    {
+      "name": "vibetidy",
+      "source": "./",
+      "description": "A README written from verified repository facts, and an issue check before feature-sized commits."
+    }
+  ]
+}

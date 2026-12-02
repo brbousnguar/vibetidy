@@ -29,6 +29,7 @@ npx vibetidy issue-check --install-hook  # nag on feature commits with no issue
 - **`issue-check`** — classifies your staged changes. New source files or a substantial diff means "feature"; lockfiles, build output, docs and tests are excluded. If it is a feature and no issue number appears in the branch name or the commits, it says so. Offers to create the issue with `gh` and writes a `changelog/unreleased/` fragment.
 - **Zero runtime dependencies.** `npx vibetidy` downloads one package, not three hundred.
 - **Any OpenAI-compatible endpoint.** OpenAI, OpenRouter, Anthropic, Groq, DeepSeek, Together, or a local Ollama / LM Studio.
+- **A Claude Code plugin.** The same two checks as skills, with Claude writing the README instead of an API call. See [Use it in Claude Code](#use-it-in-claude-code).
 
 ### The grounding rule
 
@@ -86,6 +87,22 @@ npx vibetidy readme ./packages/api         # somewhere else
 npx vibetidy issue-check                   # check what is staged
 npx vibetidy --help
 ```
+
+## Use it in Claude Code
+
+The two checks also come as a Claude Code plugin. Claude writes the README itself from the scanner's facts, so no API key is needed, and it asks before it writes a file or opens an issue. In Claude Code:
+
+```text
+/plugin marketplace add brbousnguar/vibetidy
+/plugin install vibetidy@vibetidy
+```
+
+| Skill | What it does |
+|---|---|
+| `/vibetidy:readme [path] [purpose]` | Runs the scanner, writes the README by the same rules, lists what changes and what it dropped, and writes the file once you agree |
+| `/vibetidy:issue-check` | Classifies the change, looks for a linked issue, offers to open one with `gh`, and adds a changelog fragment |
+
+You don't have to type the command: Claude also uses a skill when you ask for a README, or when you are about to commit a feature. The skills run the scanner from the plugin's own copy of this repository, so they need Node.js 20.10 or newer. Without Node, they tell Claude which facts to collect by hand.
 
 ## Commands
 
@@ -192,6 +209,12 @@ One fragment file per branch, never a direct edit to `CHANGELOG.md`. Two pull re
 
 ```text
 .
+├── .claude-plugin/
+│   ├── plugin.json        # Claude Code plugin manifest
+│   └── marketplace.json   # lets `/plugin marketplace add` install it from this repo
+├── skills/
+│   ├── readme/            # /vibetidy:readme
+│   └── issue-check/       # /vibetidy:issue-check
 ├── bin/
 │   └── vibetidy.js        # executable entry point
 ├── src/
