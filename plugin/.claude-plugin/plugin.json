@@ -1,7 +1,7 @@
 {
   "name": "vibetidy",
   "displayName": "vibetidy",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Two skills that make an AI-generated repo look maintained: a README written from verified repository facts, and an issue check before feature-sized commits.",
   "author": {
     "name": "Brahim Bousnguar"

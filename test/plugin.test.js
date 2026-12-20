@@ -58,6 +58,43 @@ describe('plugin: what the directory accepts', () => {
   });
 });
 
+// The directory's policy check matches words, not meaning, and refused 1.0.1
+// for install steps, command lines and hook wording (#14). It names files,
+// never lines, so this test keeps every file of plugin/ clear of the words it
+// lists: install and download steps, shell blocks and commands, package
+// manager names, variables, settings and credentials file names, hook names,
+// agent file names, command options and character codes.
+describe('plugin: the directory policy word check', () => {
+  const files = walk(pluginDir)
+    .map((f) => path.relative(pluginDir, f).split(path.sep).join('/'))
+    .filter((f) => !f.endsWith('.png'));
+  const refused = [
+    ['an install step', /\binstall/i],
+    ['a download', /\bdownload/i],
+    ['a hook', /\bhooks?\b/i],
+    ['a package manager', /\b(npm|npx|pnpm|yarn|bunx?|pipx?|uvx?|poetry|cargo|composer|brew|apt-get)\b/i],
+    ['a variable', /\$[A-Za-z_{(]/],
+    ['a shell block', /```(bash|sh|shell|zsh|console|powershell)\b/i],
+    ['a git or gh command', /`(git|gh)\s/],
+    ['a fetch command', /\b(curl|wget)\b/i],
+    ['an environment file', /(^|[^\w])\.env\b/],
+    ['a settings file', /\.mcp\.json|\bsettings(\.local)?\.json/i],
+    ['an agent file', /\b(CLAUDE|AGENTS)\.md\b/],
+    ['a hook name', /\b(SessionStart|SessionEnd|PreToolUse|PostToolUse|UserPromptSubmit|SubagentStop|PreCompact)\b/],
+    ['a command option', /(^|[\s`[(])--[a-z]/],
+    ['a character code', /&#x?[0-9a-f]+;/i],
+  ];
+
+  for (const [what, pattern] of refused) {
+    test(`no ${what}`, () => {
+      for (const f of files) {
+        const hit = read(f).match(pattern);
+        assert.ok(!hit, `${f}: ${what} ("${hit?.[0]}")`);
+      }
+    });
+  }
+});
+
 describe('plugin: the skills keep the CLI rules', () => {
   test('readme lists every section of the template', () => {
     const skill = read('skills', 'readme', 'SKILL.md');
