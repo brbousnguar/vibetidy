@@ -1,6 +1,6 @@
 ---
 name: readme
-description: Write or refresh a repository's README.md from verified facts only (the manifest, scripts, dependencies, .env.example variable names, entry points, folder tree and the existing README), in a fixed section order, then show the changes and write the file only after the user agrees. Use when the user asks to write, generate, fix, update or clean up a README, says the README is missing, stale or still a scaffold template ("Getting Started with Create React App"), or wants a vibe-coded repo to look maintained.
+description: Write or refresh a repository's README.md from verified facts only (the manifest, scripts, dependencies, the variable names of the example environment file, entry points, folder tree and the existing README), in a fixed section order, then show the changes and write the file only after the user agrees. Use when the user asks to write, generate, fix, update or clean up a README, says the README is missing, stale or still a scaffold template ("Getting Started with Create React App"), or wants a vibe-coded repo to look maintained.
 argument-hint: "[path] [what the project is for]"
 ---
 
@@ -11,23 +11,17 @@ repository. A short README that is true beats a long one that sounds right.
 
 ## 1. Collect the facts
 
-Work on `<path>`, the repository root (the current directory by default).
+Work on the path given in the arguments, the repository root (the current
+directory by default). Collect these facts by reading the files:
 
-If the vibetidy CLI is installed (`vibetidy --version` answers), let its
-scanner collect the facts: `vibetidy readme --print-context <path>`. It needs no
-API key, sends nothing and writes nothing. The section that starts with
-`## Repository facts` is your fact list, and the system prompt it prints
-repeats the rules in step 3.
-
-Otherwise, collect the same facts yourself:
-
-- **The manifest** (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`,
-  `Gemfile`, `composer.json`, `pom.xml`): name, description, version, runtime
-  version, scripts, executables, dependencies and their versions.
-- **The package manager**, from the lockfile.
+- **The manifest** (`package.json`, `pyproject.toml`, `go.mod` or the
+  language's equivalent): name, description, version, runtime version,
+  scripts, executables, dependencies and their versions.
+- **The dependency tool**, from the lockfile beside the manifest.
 - **The environment variable names**, with their comments and example values,
-  from `.env.example` (or `.env.sample`, `.env.template`, `env.example`,
-  `.env.dist`). Never open `.env` itself: it holds real secrets.
+  from the example environment file the repository commits (its name ends in
+  `example`, `sample`, `template` or `dist`). Never open the real environment
+  file: it holds secrets.
 - **Docker**: `Dockerfile`, `docker-compose.yml` or `compose.yml`.
 - **The entry points**: what the manifest names, and files such as
   `src/index.*`, `src/main.*`, `src/app.*`, `src/server.*`, `main.py`,
@@ -37,7 +31,8 @@ Otherwise, collect the same facts yourself:
 - **The license**, from the manifest or the `LICENSE` file.
 - **The existing README.** If its opening lines are a scaffolding template
   ("Getting Started with Create React App", "This is a [Next.js] project
-  bootstrapped…", "npm create vite"), treat it as if there were none.
+  bootstrapped…", the default text of a Vite template), treat it as if there
+  were none.
 
 You may open a source file to confirm a command, a flag, a route or an option
 before you document it. A claim you checked in the code counts as a fact.
@@ -45,17 +40,16 @@ before you document it. A claim you checked in the code counts as a fact.
 ## 2. Fill the gaps the code cannot fill
 
 The code rarely says what a project is *for*. If the user gave a purpose in the
-arguments (`$ARGUMENTS`) or earlier in the conversation, treat it as a verified
-fact. If not, and the facts don't make it clear, ask one short question before
-you write.
+arguments or earlier in the conversation, treat it as a verified fact. If not,
+and the facts don't make it clear, ask one short question before you write.
 
 ## 3. Follow the rules
 
-**The one rule.** Never invent a feature, a CLI flag, an environment variable,
-a dependency, a version number, a badge, a URL or an install command. Never
-write something because it is usual for this kind of project. If a section has
-nothing real to say, leave it out. When the facts are thin, write a short
-README.
+**The one rule.** Never invent a feature, a command flag, an environment
+variable, a dependency, a version number, a badge, a URL or a setup command.
+Never write something because it is usual for this kind of project. If a
+section has nothing real to say, leave it out. When the facts are thin, write a
+short README.
 
 **The section order.** Skip any section the repository has nothing real for.
 
@@ -68,8 +62,9 @@ README.
    category labels.
 3. `## Requirements`: runtime versions, external accounts or services, and the
    access the code needs. Only what the facts show.
-4. `## Setup`: install commands with the detected package manager. If there are
-   environment variables, show the copy-the-example-file step, then a table:
+4. `## Setup`: the steps that put the dependencies in place, with the tool the
+   lockfile shows. If there are environment variables, show the step that
+   copies the example file, then a table:
 
    | Variable | Required | Purpose |
    |---|---|---|
@@ -91,8 +86,8 @@ README.
    to say.
 
 **Badges.** shields.io badges only for facts you have: the language or runtime
-version, the license, the package manager. Never a build status, test
-coverage, a download count or a published version you were not given.
+version and the license. Never a build status, test coverage, a usage count or
+a published version you were not given.
 
 **An existing README.** Keep every part of it that is still true and matches
 the facts: rewrite the structure and the stale claims, not correct prose. A

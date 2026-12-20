@@ -102,7 +102,7 @@ The two checks also come as a Claude Code plugin, in [`plugin/`](plugin/). It ho
 | `/vibetidy:readme [path] [purpose]` | Collects the facts, writes the README by the same rules, lists what changes and what it dropped, and writes the file once you agree |
 | `/vibetidy:issue-check` | Classifies the change, looks for a linked issue, offers to open one with `gh`, and adds a changelog fragment |
 
-You don't have to type the command: Claude also uses a skill when you ask for a README, or when you are about to commit a feature. If the vibetidy CLI is installed, the skills use its scanner and classifier instead of applying the rules themselves. [`plugin/README.md`](plugin/README.md) says what the plugin runs and sends.
+You don't have to type the command: Claude also uses a skill when you ask for a README, or when you are about to commit a feature. The skills apply the rules themselves and never call the CLI, and the plugin's text avoids command lines and install steps, which Anthropic's plugin directory refuses ([#14](https://github.com/brbousnguar/vibetidy/issues/14)). [`plugin/README.md`](plugin/README.md) says what the plugin runs and sends.
 
 ## Commands
 
